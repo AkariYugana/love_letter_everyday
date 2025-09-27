@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Hộp thư yêu thương</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', cursive;
+      background: pink;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .start-screen, .notes-screen {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.5s ease;
+    }
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mailbox {
+      width: 150px;
+      cursor: pointer;
+    }
+    .title {
+      margin-top: 20px;
+      font-size: 2em;
+      color: #d6336c;
+      font-weight: bold;
+    }
+    .notes-container {
+      display: flex;
+      gap: 30px;
+    }
+    .note {
+      width: 250px;
+      height: 300px;
+      padding: 15px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+    .note h3 {
+      margin: 0 0 10px 0;
+      text-align: center;
+      font-size: 1.3em;
+    }
+    textarea {
+      flex: 1;
+      border: none;
+      resize: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 1em;
+      outline: none;
+    }
+    .akari {
+      background: #d0b3ff;
+    }
+    .katori {
+      background: #ffb3b3;
+    }
+  </style>
+</head>
+<body>
+  <!-- Màn hình mở đầu -->
+  <div class="start-screen" id="start">
+    <img src="https://cdn-icons-png.flaticon.com/512/1584/1584942.png" alt="mailbox" class="mailbox" id="mailbox">
+    <div class="title">Chào buổi sáng</div>
+  </div>
+
+  <!-- Màn hình ghi chú -->
+  <div class="notes-screen hidden" id="notes">
+    <div class="notes-container">
+      <div class="note akari">
+        <h3>Akari</h3>
+        <textarea id="note-akari" placeholder="Viết gì đó..."></textarea>
+      </div>
+      <div class="note katori">
+        <h3>Katori</h3>
+        <textarea id="note-katori" placeholder="Viết gì đó..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mailbox = document.getElementById("mailbox");
+    const start = document.getElementById("start");
+    const notes = document.getElementById("notes");
+    const akariNote = document.getElementById("note-akari");
+    const katoriNote = document.getElementById("note-katori");
+
+    // Hiện ghi chú sau khi click
+    mailbox.addEventListener("click", () => {
+      start.classList.add("hidden");
+      notes.classList.remove("hidden");
+    });
+
+    // Lưu nội dung vào localStorage
+    akariNote.value = localStorage.getItem("akariNote") || "";
+    katoriNote.value = localStorage.getItem("katoriNote") || "";
+
+    akariNote.addEventListener("input", () => {
+      localStorage.setItem("akariNote", akariNote.value);
+    });
+    katoriNote.addEventListener("input", () => {
+      localStorage.setItem("katoriNote", katoriNote.value);
+    });
+
+    // Reset ghi chú sau 24h
+    function resetNotesDaily() {
+      const lastReset = localStorage.getItem("lastReset");
+      const today = new Date().toDateString();
+      if (lastReset !== today) {
+        localStorage.removeItem("akariNote");
+        localStorage.removeItem("katoriNote");
+        localStorage.setItem("lastReset", today);
+        akariNote.value = "";
+        katoriNote.value = "";
+      }
+    }
+    resetNotesDaily();
+  </script>
+</body>
+</html>
